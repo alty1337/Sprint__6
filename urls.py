@@ -1,3 +1,6 @@
-BASE_URL = "https://qa-scooter.praktikum-services.ru/"
-ORDER_URL = "https://qa-scooter.praktikum-services.ru/order"
+BASE_URL = "https://qa-scooter.praktikum-services.ru"
+MAIN_PAGE_ENDPOINT = "/"
+ORDER_PAGE_ENDPOINT = "/order"
+MAIN_PAGE_URL = f"{BASE_URL}{MAIN_PAGE_ENDPOINT}"
+ORDER_PAGE_URL = f"{BASE_URL}{ORDER_PAGE_ENDPOINT}"
 DZEN_URL_PART = "dzen.ru"

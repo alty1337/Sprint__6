@@ -9,10 +9,7 @@ from page_objects.order_page import OrderPage
 class TestOrderPage:
     @allure.title("Создание заказа самоката")
     @allure.description("Заполняем форму и проверяем успешное создание заказа")
-    @pytest.mark.parametrize(
-        "button_index, first_name, last_name, address, metro_station, phone, delivery_date, rent_period_index, color_index, comment",
-        ORDER_DATA,
-    )
+    @pytest.mark.parametrize("button_index, first_name, last_name, address, metro_station, phone, delivery_date, rent_period_index, color_index, comment",ORDER_DATA,)
     def test_create_order(
         self,
         driver,
@@ -25,8 +22,7 @@ class TestOrderPage:
         delivery_date,
         rent_period_index,
         color_index,
-        comment,
-    ):
+        comment):
         main_page = MainPage(driver)
         order_page = OrderPage(driver)
 

@@ -1,18 +1,17 @@
 import allure
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support import expected_conditions
-from selenium.webdriver.support.wait import WebDriverWait
 
-from urls import BASE_URL
+from page_objects.base_page import BasePage
+from urls import DZEN_URL_PART, MAIN_PAGE_URL
 
 
-class MainPage:
+class MainPage(BasePage):
     cookie_button = [By.CSS_SELECTOR, "button.App_CookieButton__3cvqF"]
     top_order_button = [By.XPATH, "(//button[text()='Заказать'])[1]"]
     bottom_order_button = [By.XPATH, "(//button[text()='Заказать'])[2]"]
     scooter_logo = [By.CSS_SELECTOR, "a.Header_LogoScooter__3lsAR"]
     yandex_logo = [By.CSS_SELECTOR, "a.Header_LogoYandex__3TSOI"]
+    page_body = [By.TAG_NAME, "body"]
     faq_questions = [
         [By.ID, "accordion__heading-0"],
         [By.ID, "accordion__heading-1"],
@@ -34,50 +33,43 @@ class MainPage:
         [By.ID, "accordion__panel-7"],
     ]
 
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 20)
-
     @allure.step("Открываем главную страницу")
     def open(self):
-        self.driver.get(BASE_URL)
+        self.open_page(MAIN_PAGE_URL)
 
     @allure.step("Принимаем куки")
     def accept_cookies(self):
-        buttons = self.driver.find_elements(*self.cookie_button)
-        if len(buttons) > 0:
-            buttons[0].click()
+        self.click_if_present(self.cookie_button)
 
     @allure.step("Нажимаем на вопрос")
     def click_question(self, question_index):
-        question = self.wait.until(expected_conditions.visibility_of_element_located(self.faq_questions[question_index]))
-        question.location_once_scrolled_into_view
-        question.send_keys(Keys.ENTER)
+        self.scroll_to_element(self.faq_questions[question_index])
+        self.press_enter(self.faq_questions[question_index])
 
     @allure.step("Получаем текст ответа")
     def get_answer_text(self, question_index):
-        answer = self.wait.until(expected_conditions.visibility_of_element_located(self.faq_answers[question_index]))
-        return answer.text
+        return self.get_text(self.faq_answers[question_index])
 
     @allure.step("Нажимаем кнопку Заказать")
     def click_order_button(self, button_index):
         if button_index == 0:
-            self.wait.until(
-                expected_conditions.visibility_of_element_located(
-                    self.top_order_button)).click()
+            self.click(self.top_order_button)
         else:
-            self.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.END)
-            self.wait.until(expected_conditions.visibility_of_element_located(self.bottom_order_button)).click()
+            self.scroll_page_to_bottom(self.page_body)
+            self.click(self.bottom_order_button)
 
     @allure.step("Нажимаем на логотип Самоката")
     def click_scooter_logo(self):
-        self.wait.until(expected_conditions.visibility_of_element_located(self.scooter_logo)).click()
+        self.click(self.scooter_logo)
 
     @allure.step("Нажимаем на логотип Яндекса")
     def click_yandex_logo(self):
-        self.wait.until(expected_conditions.visibility_of_element_located(self.yandex_logo)).click()
+        self.click(self.yandex_logo)
 
-    @allure.step("Переключаемся на новую вкладку")
-    def switch_to_new_window(self):
-        self.wait.until(expected_conditions.number_of_windows_to_be(2))
-        self.driver.switch_to.window(self.driver.window_handles[1])
+    @allure.step("Ждем открытие главной страницы")
+    def wait_for_open_main_page(self):
+        self.wait_for_url_contains(MAIN_PAGE_URL)
+
+    @allure.step("Ждем открытие Дзена")
+    def wait_for_open_dzen_page(self):
+        self.wait_for_url_contains(DZEN_URL_PART)

@@ -1,12 +1,10 @@
 import allure
 import pytest
-from selenium.webdriver.support import expected_conditions
-from selenium.webdriver.support.wait import WebDriverWait
 
 from data import FAQ_DATA
 from page_objects.main_page import MainPage
 from page_objects.order_page import OrderPage
-from urls import BASE_URL, DZEN_URL_PART
+from urls import DZEN_URL_PART, MAIN_PAGE_URL
 
 
 class TestMainPage:
@@ -35,19 +33,19 @@ class TestMainPage:
         main_page.click_order_button(0)
         order_page.wait_for_open_order_page()
         main_page.click_scooter_logo()
+        main_page.wait_for_open_main_page()
 
-        assert driver.current_url == BASE_URL
+        assert main_page.get_current_url() == MAIN_PAGE_URL
 
     @allure.title("Переход на Дзен по логотипу Яндекса")
     @allure.description("Нажимаем на логотип Яндекса и проверяем URL")
     def test_click_yandex_logo_opens_dzen(self, driver):
         main_page = MainPage(driver)
-        wait = WebDriverWait(driver, 20)
 
         main_page.open()
         main_page.accept_cookies()
         main_page.click_yandex_logo()
         main_page.switch_to_new_window()
-        wait.until(expected_conditions.url_contains(DZEN_URL_PART))
+        main_page.wait_for_open_dzen_page()
 
-        assert DZEN_URL_PART in driver.current_url
+        assert DZEN_URL_PART in main_page.get_current_url()
